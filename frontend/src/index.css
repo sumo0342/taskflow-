@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0e0e11;
+  --bg2: #16161b;
+  --bg3: #1e1e26;
+  --bg4: #26262f;
+  --border: #2e2e3a;
+  --border2: #3a3a4a;
+  --text: #f0f0f5;
+  --text2: #9999b0;
+  --text3: #5a5a70;
+  --accent: #7c6dfa;
+  --accent2: #a599ff;
+  --accent-bg: #1e1a3a;
+  --green: #3ecf8e;
+  --green-bg: #0d2b1e;
+  --red: #f26b6b;
+  --red-bg: #2b1010;
+  --amber: #f0b429;
+  --amber-bg: #2b1f06;
+  --blue: #58a9f4;
+  --blue-bg: #0d1e2b;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+button { cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+input, textarea, select {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  transition: border 0.2s;
+  outline: none;
+  width: 100%;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--bg3); color: var(--text); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
