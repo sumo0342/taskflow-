@@ -1,7 +1,25 @@
 import axios from 'axios';
 
+/** Pick API base URL: env for production, same host:5000 when opened via LAN IP */
+export const resolveApiUrl = () => {
+  const envUrl = process.env.REACT_APP_API_URL;
+  const { protocol, hostname } = window.location;
+
+  // Production / remote API (not localhost)
+  if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+    return envUrl;
+  }
+
+  // LAN IP (e.g. 10.x.x.x) — backend on same machine, port 5000
+  if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+    return `${protocol}//${hostname}:5000/api`;
+  }
+
+  return envUrl || 'http://localhost:5000/api';
+};
+
 const api = axios.create({
-  baseURL: 'https://taskflow-vdgz.onrender.com/api',
+  baseURL: resolveApiUrl(),
   headers: { 'Content-Type': 'application/json' },
 });
 

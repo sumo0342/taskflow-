@@ -1,6 +1,9 @@
+import { resolveApiUrl } from './api';
+
 export const getApiError = (err, fallback = 'Something went wrong.') => {
   if (!err?.response) {
-    return 'Cannot reach the server. Make sure the backend is running on port 5000.';
+    const api = resolveApiUrl();
+    return `Cannot reach the server at ${api}. Start the backend with "npm run dev" in the backend folder.`;
   }
   const data = err.response.data;
   if (!data) return fallback;
