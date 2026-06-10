@@ -1,6 +1,19 @@
 const { validationResult } = require('express-validator');
 const Task = require('../models/Task');
 
+const pickTaskFields = (body) => {
+  const { title, description, status, priority, category, dueDate, tags } = body;
+  const fields = {};
+  if (title !== undefined) fields.title = title;
+  if (description !== undefined) fields.description = description;
+  if (status !== undefined) fields.status = status;
+  if (priority !== undefined) fields.priority = priority;
+  if (category !== undefined) fields.category = category;
+  if (dueDate !== undefined) fields.dueDate = dueDate || null;
+  if (tags !== undefined) fields.tags = tags;
+  return fields;
+};
+
 // GET /api/tasks
 exports.getTasks = async (req, res) => {
   try {
@@ -52,7 +65,7 @@ exports.createTask = async (req, res) => {
   }
 
   try {
-    const task = await Task.create({ ...req.body, user: req.user._id });
+    const task = await Task.create({ ...pickTaskFields(req.body), user: req.user._id });
     res.status(201).json({ success: true, task });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -69,7 +82,7 @@ exports.updateTask = async (req, res) => {
   try {
     const task = await Task.findOneAndUpdate(
       { _id: req.params.id, user: req.user._id },
-      req.body,
+      pickTaskFields(req.body),
       { new: true, runValidators: true }
     );
     if (!task) return res.status(404).json({ success: false, message: 'Task not found.' });

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getApiError } from '../utils/errors';
 import styles from './Auth.module.css';
 
 export default function RegisterPage() {
@@ -20,7 +21,7 @@ export default function RegisterPage() {
       await register(form.username, form.email, form.password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed.');
+      setError(getApiError(err, 'Registration failed.'));
     } finally {
       setLoading(false);
     }

@@ -21,7 +21,7 @@ export const useCreateTask = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (task) => api.post('/tasks', task).then(r => r.data.task),
-    onSuccess: () => { qc.invalidateQueries([TASKS_KEY]); toast.success('Task created!'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: [TASKS_KEY] }); toast.success('Task created!'); },
     onError: (e) => toast.error(e.response?.data?.message || 'Failed to create task'),
   });
 };
@@ -30,7 +30,7 @@ export const useUpdateTask = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...data }) => api.put(`/tasks/${id}`, data).then(r => r.data.task),
-    onSuccess: () => { qc.invalidateQueries([TASKS_KEY]); toast.success('Task updated!'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: [TASKS_KEY] }); toast.success('Task updated!'); },
     onError: (e) => toast.error(e.response?.data?.message || 'Failed to update task'),
   });
 };
@@ -39,7 +39,7 @@ export const useDeleteTask = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id) => api.delete(`/tasks/${id}`),
-    onSuccess: () => { qc.invalidateQueries([TASKS_KEY]); toast.success('Task deleted'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: [TASKS_KEY] }); toast.success('Task deleted'); },
     onError: () => toast.error('Failed to delete task'),
   });
 };
@@ -49,7 +49,7 @@ export const useUpdateStatus = () => {
   return useMutation({
     mutationFn: ({ id, status }) => api.patch(`/tasks/${id}/status`, { status }).then(r => r.data.task),
     onSuccess: (task) => {
-      qc.invalidateQueries([TASKS_KEY]);
+      qc.invalidateQueries({ queryKey: [TASKS_KEY] });
       toast.success(task.status === 'done' ? '✅ Completed!' : 'Status updated');
     },
     onError: () => toast.error('Failed to update status'),

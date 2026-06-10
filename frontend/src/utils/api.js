@@ -12,13 +12,17 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401 globally
+// Handle 401 globally (skip login/register so error messages can show)
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
-      localStorage.removeItem('tf_token');
-      window.location.href = '/login';
+      const url = err.config?.url || '';
+      const isAuthRoute = url.includes('/auth/login') || url.includes('/auth/register');
+      if (!isAuthRoute) {
+        localStorage.removeItem('tf_token');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(err);
   }

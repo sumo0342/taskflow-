@@ -1,4 +1,13 @@
 require('dotenv').config();
+
+const requiredEnv = ['MONGODB_URI', 'JWT_SECRET'];
+const missingEnv = requiredEnv.filter((key) => !process.env[key]);
+if (missingEnv.length) {
+  console.error(`❌ Missing required env vars: ${missingEnv.join(', ')}`);
+  console.error('   Copy backend/.env.example to backend/.env and fill in the values.');
+  process.exit(1);
+}
+
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -7,6 +16,27 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth');
 const taskRoutes = require('./routes/tasks');
 
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const isDevLocalOrigin = (origin) => {
+  try {
+    const { hostname, port } = new URL(origin);
+    if (port && port !== '3000') return false;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+    if (/^10\.\d+\.\d+\.\d+$/.test(hostname)) return true;
+    if (/^192\.168\.\d+\.\d+$/.test(hostname)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(hostname)) return true;
+    return false;
+  } catch {
+    return false;
+  }
+};
+
+const isDev = process.env.NODE_ENV !== 'production';
+
 const app = express();
 
 // Connect to MongoDB
@@ -14,7 +44,17 @@ connectDB();
 
 // Middleware
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin(origin, callback) {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      (isDev && isDevLocalOrigin(origin))
+    ) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   credentials: true,
 }));
 app.use(express.json());

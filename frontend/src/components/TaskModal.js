@@ -1,8 +1,18 @@
 import React, { useState } from 'react';
 import { useCreateTask, useUpdateTask } from '../hooks/useTasks';
+import { getApiError } from '../utils/errors';
 import styles from './TaskModal.module.css';
 
 const EMPTY = { title: '', description: '', priority: 'medium', category: 'Engineering', status: 'todo', dueDate: '' };
+
+const toPayload = (form) => ({
+  title: form.title.trim(),
+  description: form.description?.trim() || '',
+  priority: form.priority,
+  category: form.category,
+  status: form.status,
+  dueDate: form.dueDate || null,
+});
 
 export default function TaskModal({ task, onClose }) {
   const isEdit = !!task;
@@ -24,14 +34,15 @@ export default function TaskModal({ task, onClose }) {
     if (!form.title.trim()) { setErr('Title is required.'); return; }
     setErr('');
     try {
+      const payload = toPayload(form);
       if (isEdit) {
-        await updateTask.mutateAsync({ id: task._id, ...form });
+        await updateTask.mutateAsync({ id: task._id, ...payload });
       } else {
-        await createTask.mutateAsync(form);
+        await createTask.mutateAsync(payload);
       }
       onClose();
     } catch (error) {
-      setErr(error.response?.data?.message || 'Something went wrong.');
+      setErr(getApiError(error));
     }
   };
 
