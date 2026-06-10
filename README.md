@@ -76,6 +76,35 @@ REACT_APP_API_URL=http://localhost:5000/api
 
 ---
 
+## ☁️ Deploy to Render
+
+### Backend
+
+1. Create a **Web Service** on [Render](https://render.com), connect this repo.
+2. Set **Root Directory** to `backend`.
+3. Add these **Environment** variables:
+
+| Variable       | Example / Notes                                      |
+|----------------|------------------------------------------------------|
+| `MONGODB_URI`  | Your MongoDB Atlas connection string                 |
+| `JWT_SECRET`   | A long random secret string (e.g. `openssl rand -hex 32`) |
+| `CLIENT_URL`   | Your frontend URL, e.g. `https://your-app.onrender.com` |
+| `JWT_EXPIRES_IN` | `7d` (optional)                                  |
+| `NODE_ENV`     | `production` (optional)                              |
+
+4. Deploy. Health check: `GET /api/health`
+
+Or use the included `render.yaml` blueprint at the repo root.
+
+### Frontend
+
+Set `REACT_APP_API_URL` to your deployed backend URL, e.g.:
+```
+REACT_APP_API_URL=https://taskflow-vdgz.onrender.com/api
+```
+
+---
+
 ## 🔑 API Endpoints
 
 ### Auth

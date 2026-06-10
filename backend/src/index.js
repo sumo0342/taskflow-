@@ -4,7 +4,12 @@ const requiredEnv = ['MONGODB_URI', 'JWT_SECRET'];
 const missingEnv = requiredEnv.filter((key) => !process.env[key]);
 if (missingEnv.length) {
   console.error(`❌ Missing required env vars: ${missingEnv.join(', ')}`);
-  console.error('   Copy backend/.env.example to backend/.env and fill in the values.');
+  if (process.env.RENDER) {
+    console.error('   Render: Dashboard → your service → Environment → add the missing variables.');
+    console.error('   Required: MONGODB_URI, JWT_SECRET, CLIENT_URL (your frontend URL)');
+  } else {
+    console.error('   Local: copy backend/.env.example to backend/.env and fill in the values.');
+  }
   process.exit(1);
 }
 
